@@ -21,3 +21,12 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# local env files
+.env
+.env.*
+!.env.example
+
+# vite
+/dist
+*.tsbuildinfo
