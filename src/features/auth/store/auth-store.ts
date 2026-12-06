@@ -34,7 +34,10 @@ export const useAuthStore = create<AuthState>()(
         set({ token, user, endReason: null });
       },
       clearSession: (reason) => {
+        // 1) Update in-memory state: subscribers (route guards, header) react immediately.
         set({ token: null, user: null, endReason: reason });
+        // 2) Remove the persisted entry entirely rather than leaving `{ token: null }` behind.
+        useAuthStore.persist.clearStorage();
       },
     }),
     {

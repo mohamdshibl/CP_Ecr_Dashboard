@@ -36,7 +36,7 @@ export function DashboardHeader({ user, onLogout }: DashboardHeaderProps) {
           >
             {getInitials(displayName)}
           </span>
-          <Button variant="outline" onClick={onLogout}>
+          <Button variant="destructive" size="lg" onClick={onLogout}>
             <LogOut aria-hidden="true" />
             <span>Sign out</span>
           </Button>
