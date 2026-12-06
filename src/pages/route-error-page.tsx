@@ -34,7 +34,7 @@ export function RouteErrorPage() {
           Reload
         </Button>
         <Button variant="outline" asChild>
-          <Link to="/">Go to dashboard</Link>
+          <Link to="/">Go to invoices</Link>
         </Button>
       </div>
     </main>

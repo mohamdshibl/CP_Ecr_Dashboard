@@ -2,16 +2,9 @@ import { Building2, Lock } from 'lucide-react';
 
 import { InfoCard } from '@/components/info-card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { formatDate } from '@/lib/format';
 
 import type { TenantDetails } from '../types';
-
-function formatDate(iso: string | null): string | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime())
-    ? iso
-    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date);
-}
 
 /** Read-only identity of the tenant. Nothing here is sent in PATCH /tenant. */
 export function TenantSummaryCard({ tenant }: { tenant: TenantDetails }) {

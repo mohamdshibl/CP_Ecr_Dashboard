@@ -1,15 +1,25 @@
 import type { EntityId } from '@/features/auth';
-import { isRecord, toRequiredText, toText } from '@/lib/normalize';
+import { isRecord, toId, toRequiredText, toText } from '@/lib/normalize';
 
-import type { TenantDetails } from '../types';
+import type { TenantBranchSummary, TenantDetails } from '../types';
 
 function isEntityId(value: unknown): value is EntityId {
   return typeof value === 'string' || typeof value === 'number';
 }
 
+function parseBranches(value: unknown): TenantBranchSummary[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry): TenantBranchSummary[] => {
+    if (!isRecord(entry)) return [];
+    const id = toId(entry.id);
+    return id ? [{ id, code: toText(entry.code), nameEn: toText(entry.nameEn), nameAr: toText(entry.nameAr) }] : [];
+  });
+}
+
 /**
  * Parses `{ success: true, data: Tenant }` into TenantDetails using an
- * allow-list (drops clientSecret, branches and anything unexpected). Text
+ * allow-list (drops clientSecret and anything unexpected; branches are
+ * reduced to id/code/names). Text
  * fields are normalized to strings whatever type the API sent.
  * Returns null if the envelope or the tenant id is missing.
  */
@@ -31,5 +41,6 @@ export function parseTenantResponse(body: unknown): TenantDetails | null {
     logo: toText(data.logo),
     logoPrinting: toText(data.logoPrinting),
     activatedAt: toText(data.activatedAt),
+    branches: parseBranches(data.branches),
   };
 }

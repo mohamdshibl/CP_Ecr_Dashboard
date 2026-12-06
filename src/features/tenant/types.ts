@@ -3,8 +3,9 @@ import type { EntityId } from '@/features/auth';
 /**
  * Tenant as held in client state (React Query cache).
  *
- * Built from GET/PATCH /tenant with an allow-list: `clientSecret` and
- * `branches` are dropped even if the API includes them.
+ * Built from GET/PATCH /tenant with an allow-list: `clientSecret` is dropped
+ * even if the API includes it. `branches` is reduced to a minimal summary
+ * for filters elsewhere; the Settings view does not render it.
  */
 export interface TenantDetails {
   id: EntityId;
@@ -22,6 +23,15 @@ export interface TenantDetails {
   clientId: string;
   /** ISO-8601 timestamp. Read-only. */
   activatedAt: string | null;
+  branches: TenantBranchSummary[];
+}
+
+/** Minimal branch info, used e.g. for the invoices branch filter. */
+export interface TenantBranchSummary {
+  id: string;
+  code: string | null;
+  nameEn: string | null;
+  nameAr: string | null;
 }
 
 /** Fields PATCH /tenant accepts that may be cleared by sending null. */

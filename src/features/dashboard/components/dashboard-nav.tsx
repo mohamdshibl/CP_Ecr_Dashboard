@@ -11,7 +11,7 @@ export function DashboardNav({ items }: { items: NavItem[] }) {
         <NavLink
           key={to}
           to={to}
-          end
+          end={false}
           className={({ isActive }) =>
             cn(
               '-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',

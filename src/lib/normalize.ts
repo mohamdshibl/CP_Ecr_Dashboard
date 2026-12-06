@@ -41,3 +41,29 @@ export function toText(value: unknown): string | null {
 export function toRequiredText(value: unknown): string {
   return toText(value) ?? '';
 }
+
+/**
+ * Converts a numeric JSON value to a number, or null. Accepts numeric strings
+ * because decimal columns (money, quantities) are commonly serialized as text.
+ */
+export function toNumber(value: unknown): number | null {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+/** Identifier as a string (ids may arrive as numbers or strings), or null. */
+export function toId(value: unknown): string | null {
+  if (typeof value === 'string' && value !== '') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return null;
+}
+
+/** The record at `key`, or null if it is missing or not an object. */
+export function readRecord(source: UnknownRecord, key: string): UnknownRecord | null {
+  const value = source[key];
+  return isRecord(value) ? value : null;
+}

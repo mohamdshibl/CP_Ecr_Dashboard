@@ -1,10 +1,9 @@
-import { Building2, LayoutDashboard } from 'lucide-react';
+import { ReceiptText, Settings } from 'lucide-react';
 
+import { ROUTES } from '@/config/routes';
 import type { NavItem } from '@/features/dashboard';
-import { DEFAULT_AUTHENTICATED_PATH } from '@/features/auth';
-import { TENANT_PATH } from '@/features/tenant';
 
 export const NAV_ITEMS: NavItem[] = [
-  { to: DEFAULT_AUTHENTICATED_PATH, label: 'Overview', icon: LayoutDashboard },
-  { to: TENANT_PATH, label: 'Tenant', icon: Building2 },
+  { to: ROUTES.invoices, label: 'Invoices', icon: ReceiptText },
+  { to: ROUTES.settings, label: 'Settings', icon: Settings },
 ];

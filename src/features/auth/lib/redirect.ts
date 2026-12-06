@@ -1,5 +1,7 @@
-export const DEFAULT_AUTHENTICATED_PATH = '/dashboard';
-export const LOGIN_PATH = '/login';
+import { HOME_PATH, ROUTES } from '@/config/routes';
+
+export const DEFAULT_AUTHENTICATED_PATH = HOME_PATH;
+export const LOGIN_PATH = ROUTES.login;
 
 export interface LoginLocationState {
   from?: string;
