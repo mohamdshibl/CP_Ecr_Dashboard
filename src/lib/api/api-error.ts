@@ -58,16 +58,32 @@ function toFieldErrorMap(errors: ApiFieldError[] | undefined): Record<string, st
   return map;
 }
 
+/**
+ * Diagnostic summary of a failed request. Deliberately excludes the request
+ * body and headers: those may carry the bearer token or secrets (e.g. a new
+ * clientSecret in PATCH /tenant), and errors are easy to log by accident.
+ */
+export interface ApiErrorCause {
+  code: string | undefined;
+  method: string | undefined;
+  url: string | undefined;
+}
+
+function toSafeCause(error: { code?: string; config?: { method?: string; url?: string } }): ApiErrorCause {
+  return { code: error.code, method: error.config?.method?.toUpperCase(), url: error.config?.url };
+}
+
 /** Converts anything thrown by Axios (or our own code) into an ApiError. */
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
 
   if (isAxiosError(error)) {
+    const cause = toSafeCause(error);
     if (error.code === 'ERR_CANCELED') {
-      return new ApiError({ kind: 'cancelled', message: 'Request was cancelled.', cause: error });
+      return new ApiError({ kind: 'cancelled', message: 'Request was cancelled.', cause });
     }
     if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
-      return new ApiError({ kind: 'timeout', message: 'Request timed out.', cause: error });
+      return new ApiError({ kind: 'timeout', message: 'Request timed out.', cause });
     }
     if (error.response) {
       const body = readErrorBody(error.response.data);
@@ -77,11 +93,11 @@ export function toApiError(error: unknown): ApiError {
         message: body.message ?? `Request failed with status ${error.response.status}.`,
         serverMessage: body.message,
         fieldErrors: toFieldErrorMap(body.errors),
-        cause: error,
+        cause,
       });
     }
     // A request was sent but no response arrived: offline, DNS, CORS, TLS, etc.
-    return new ApiError({ kind: 'network', message: 'Network error.', cause: error });
+    return new ApiError({ kind: 'network', message: 'Network error.', cause });
   }
 
   return new ApiError({

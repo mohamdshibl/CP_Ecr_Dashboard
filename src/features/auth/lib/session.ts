@@ -1,8 +1,6 @@
-import type { AuthUser, EntityId, LoginEmployee, LoginResponse } from '../types';
+import { isRecord, toRequiredText, toText } from '@/lib/normalize';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
+import type { AuthSession, AuthUser, EntityId, LoginResponse } from '../types';
 
 function isEntityId(value: unknown): value is EntityId {
   return typeof value === 'string' || typeof value === 'number';
@@ -25,40 +23,45 @@ export function isLoginResponse(value: unknown): value is LoginResponse {
 }
 
 /**
- * Builds the client-side user from the login payload using an explicit
- * allow-list, so clientSecret (and any field the API adds later) is never
- * stored in memory or in sessionStorage.
+ * Builds the client-side user from untrusted JSON (the login payload, or a
+ * session restored from storage) using an explicit allow-list, so clientSecret
+ * and any field the API adds later are never stored. Every text field is
+ * normalized to a string, whatever type the API sent. Returns null if the
+ * identifying fields are missing.
  */
-export function toAuthUser(employee: LoginEmployee): AuthUser {
-  const { tenant, branch } = employee;
+export function toAuthUser(raw: unknown): AuthUser | null {
+  if (!isRecord(raw) || !isEntityId(raw.id) || !isRecord(raw.tenant) || !isRecord(raw.branch)) return null;
+  const { tenant, branch } = raw;
+  if (!isEntityId(tenant.id) || !isEntityId(branch.id)) return null;
+
   return {
-    id: employee.id,
-    nameAr: employee.nameAr,
-    nameEn: employee.nameEn,
-    username: employee.username,
-    email: employee.email,
-    phone: employee.phone,
-    activatedAt: employee.activatedAt,
+    id: raw.id,
+    nameAr: toRequiredText(raw.nameAr),
+    nameEn: toRequiredText(raw.nameEn),
+    username: toRequiredText(raw.username),
+    email: toText(raw.email),
+    phone: toText(raw.phone),
+    activatedAt: toText(raw.activatedAt),
     tenant: {
       id: tenant.id,
-      rin: tenant.rin,
-      code: tenant.code,
-      nameAr: tenant.nameAr,
-      nameEn: tenant.nameEn,
-      logo: tenant.logo,
-      logoPrinting: tenant.logoPrinting,
-      clientId: tenant.clientId,
+      rin: toRequiredText(tenant.rin),
+      code: toRequiredText(tenant.code),
+      nameAr: toRequiredText(tenant.nameAr),
+      nameEn: toRequiredText(tenant.nameEn),
+      logo: toText(tenant.logo),
+      logoPrinting: toText(tenant.logoPrinting),
+      clientId: toRequiredText(tenant.clientId),
     },
     branch: {
       id: branch.id,
-      nameAr: branch.nameAr,
-      nameEn: branch.nameEn,
-      code: branch.code,
-      rin: branch.rin,
-      clientId: branch.clientId,
-      deviceSerialNumber: branch.deviceSerialNumber,
-      terminalId: branch.terminalId,
-      address: branch.address,
+      nameAr: toRequiredText(branch.nameAr),
+      nameEn: toRequiredText(branch.nameEn),
+      code: toRequiredText(branch.code),
+      rin: toRequiredText(branch.rin),
+      clientId: toRequiredText(branch.clientId),
+      deviceSerialNumber: toText(branch.deviceSerialNumber),
+      terminalId: toText(branch.terminalId),
+      address: toText(branch.address),
     },
   };
 }
@@ -85,18 +88,14 @@ export function isTokenExpired(token: string, now: number = Date.now()): boolean
   return expiry !== null && expiry <= now;
 }
 
-/** Validates a session restored from storage. Anything unexpected is discarded. */
-export function isRestorableSession(value: unknown): value is { token: string; user: AuthUser } {
-  return (
-    isRecord(value) &&
-    typeof value.token === 'string' &&
-    value.token.length > 0 &&
-    !isTokenExpired(value.token) &&
-    isRecord(value.user) &&
-    isEntityId(value.user.id) &&
-    isRecord(value.user.tenant) &&
-    !('clientSecret' in value.user.tenant) &&
-    isRecord(value.user.branch) &&
-    !('clientSecret' in value.user.branch)
-  );
+/**
+ * Rebuilds a session restored from storage. Anything malformed or expired is
+ * discarded; the user goes through the same allow-list/normalization as login,
+ * which also repairs sessions saved by older versions of the app.
+ */
+export function restoreSession(value: unknown): AuthSession | null {
+  if (!isRecord(value) || typeof value.token !== 'string' || value.token.length === 0) return null;
+  if (isTokenExpired(value.token)) return null;
+  const user = toAuthUser(value.user);
+  return user ? { token: value.token, user } : null;
 }

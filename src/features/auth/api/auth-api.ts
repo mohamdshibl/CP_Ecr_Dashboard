@@ -5,13 +5,15 @@ import { isLoginResponse, toAuthUser } from '../lib/session';
 import type { AuthSession, LoginRequest } from '../types';
 
 /**
- * POST /auth/login. Resolves with a sanitized session (no client secrets).
- * Rejects with ApiError.
+ * POST /auth/login. Resolves with a sanitized session (no client secrets,
+ * all text fields normalized). Rejects with ApiError.
  */
 export async function login(credentials: LoginRequest): Promise<AuthSession> {
   const response = await apiClient.post<unknown>('/auth/login', credentials, { skipAuth: true });
+  const body = response.data;
+  const user = isLoginResponse(body) ? toAuthUser(body.data) : null;
 
-  if (!isLoginResponse(response.data)) {
+  if (!isLoginResponse(body) || !user) {
     throw new ApiError({
       kind: 'unknown',
       status: response.status,
@@ -19,7 +21,7 @@ export async function login(credentials: LoginRequest): Promise<AuthSession> {
     });
   }
 
-  return { token: response.data.token, user: toAuthUser(response.data.data) };
+  return { token: body.token, user };
 }
 
 /**

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { isRestorableSession } from '../lib/session';
+import { restoreSession } from '../lib/session';
 import type { AuthSession, AuthUser, SessionEndReason } from '../types';
 
 interface AuthState {
@@ -45,10 +45,10 @@ export const useAuthStore = create<AuthState>()(
       version: 1,
       storage: createJSONStorage(() => sessionStorage),
       partialize: ({ token, user }): PersistedAuthState => ({ token, user }),
-      merge: (persisted, current) =>
-        isRestorableSession(persisted)
-          ? { ...current, token: persisted.token, user: persisted.user }
-          : current,
+      merge: (persisted, current) => {
+        const session = restoreSession(persisted);
+        return session ? { ...current, ...session } : current;
+      },
     },
   ),
 );

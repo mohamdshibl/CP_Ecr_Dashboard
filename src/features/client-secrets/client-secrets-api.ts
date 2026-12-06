@@ -3,13 +3,13 @@ import { ApiError, apiClient } from '@/lib/api';
 import type { EntityId } from '@/features/auth';
 
 /**
- * ASSUMPTION: the response shape of these endpoints is not documented yet.
- * We expect `{ success: true, data: { clientSecret: string } }` and reject
- * anything else rather than guess. Confirm with the backend team.
+ * Expected shape: `{ success: true, data: { clientId?: string, clientSecret: string } }`.
+ * Anything else is rejected rather than guessed at. Only the secret is returned
+ * to callers; it is never logged or written to storage.
  */
 interface ClientSecretResponse {
   success: true;
-  data: { clientSecret: string };
+  data: { clientId?: string; clientSecret: string };
 }
 
 function isClientSecretResponse(value: unknown): value is ClientSecretResponse {

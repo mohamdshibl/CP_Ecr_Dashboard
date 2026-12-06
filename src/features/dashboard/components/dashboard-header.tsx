@@ -4,8 +4,12 @@ import { AppLogo } from '@/components/brand/app-logo';
 import { Button } from '@/components/ui/button';
 import type { AuthUser } from '@/features/auth';
 
+import type { NavItem } from '../types';
+import { DashboardNav } from './dashboard-nav';
+
 interface DashboardHeaderProps {
   user: AuthUser;
+  navItems: NavItem[];
   onLogout: () => void;
 }
 
@@ -18,7 +22,7 @@ function getInitials(name: string): string {
     .join('');
 }
 
-export function DashboardHeader({ user, onLogout }: DashboardHeaderProps) {
+export function DashboardHeader({ user, navItems, onLogout }: DashboardHeaderProps) {
   const displayName = user.nameEn || user.username;
 
   return (
@@ -42,6 +46,7 @@ export function DashboardHeader({ user, onLogout }: DashboardHeaderProps) {
           </Button>
         </div>
       </div>
+      <DashboardNav items={navItems} />
     </header>
   );
 }

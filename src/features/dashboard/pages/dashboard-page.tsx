@@ -3,7 +3,7 @@ import { Building2, LayoutDashboard, Store, UserRound } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuthStore } from '@/features/auth';
 
-import { InfoCard } from '../components/info-card';
+import { InfoCard } from '@/components/info-card';
 
 function formatDate(iso: string | null): string | null {
   if (!iso) return null;

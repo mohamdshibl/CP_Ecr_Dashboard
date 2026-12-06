@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { PasswordInput } from '@/components/password-input';
 import { Input } from '@/components/ui/input';
 import type { ApiError } from '@/lib/api';
 
@@ -16,7 +17,7 @@ import {
   type LoginFormInput,
   type LoginFormValues,
 } from '../schemas/login-schema';
-import { PasswordInput } from './password-input';
+
 
 const ERROR_ALERT_ID = 'login-error';
 
